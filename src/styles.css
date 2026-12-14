@@ -40,38 +40,6 @@ h1, h2, h3, .hero-title, .tv-title, .big-gift-code, .countdown-banner {
   -webkit-text-fill-color: transparent;
 }
 
-/* Always-On Sound Badge */
-.sound-bar {
-  position: fixed;
-  top: 14px;
-  right: 16px;
-  z-index: 20;
-  display: flex;
-  gap: 8px;
-}
-
-.sound-pill-btn {
-  background: rgba(17, 48, 37, 0.92);
-  backdrop-filter: blur(8px);
-  color: var(--gold);
-  border: 1px solid var(--border-subtle);
-  border-radius: 999px;
-  padding: 8px 13px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.sound-pill-btn:hover {
-  transform: translateY(-2px);
-  background: rgba(29, 78, 60, 0.96);
-}
-
 /* Fairy Lights across top */
 .fairy-lights {
   position: fixed;

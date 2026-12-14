@@ -1,10 +1,11 @@
-// Continuous non-mutable Christmas sound engine via Web Audio API
+// Continuous always-on background audio engine (no UI controls or song labels)
 
 const MUTE_KEY = 'ss_sound_muted';
 localStorage.removeItem(MUTE_KEY);
 
 let loopIntervalId = null;
-let isLoopPlaying = false;
+let melodyStarted = false;
+let resumeWatchdogId = null;
 
 function getAudioContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -19,6 +20,8 @@ function getAudioContext() {
 }
 
 function playBellTone(ctx, freq, startTime, duration = 0.35, gainPeak = 0.14) {
+  if (ctx.state !== 'running') return;
+
   const osc1 = ctx.createOscillator();
   const osc2 = ctx.createOscillator();
   const gain = ctx.createGain();
@@ -48,14 +51,12 @@ function playBellTone(ctx, freq, startTime, duration = 0.35, gainPeak = 0.14) {
   osc2.stop(startTime + duration + 0.02);
 }
 
-// Full Jingle Bells chorus + refrain (~6.2 seconds)
 export function playJingleBellsMelody() {
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
 
   const now = ctx.currentTime + 0.02;
   const notes = [
-    // "Jingle bells, jingle bells, jingle all the way"
     { f: 659.25, t: 0.0, d: 0.18 },
     { f: 659.25, t: 0.22, d: 0.18 },
     { f: 659.25, t: 0.44, d: 0.36 },
@@ -70,7 +71,6 @@ export function playJingleBellsMelody() {
     { f: 587.33, t: 2.44, d: 0.18 },
     { f: 659.25, t: 2.68, d: 0.56 },
 
-    // "Oh what fun it is to ride in a one-horse open sleigh"
     { f: 698.46, t: 3.36, d: 0.18 },
     { f: 698.46, t: 3.58, d: 0.18 },
     { f: 698.46, t: 3.8, d: 0.22 },
@@ -91,57 +91,70 @@ export function playJingleBellsMelody() {
   notes.forEach((n) => playBellTone(ctx, n.f, now + n.t, n.d, 0.13));
 }
 
-export function startContinuousJingleBells() {
-  if (isLoopPlaying) return;
+function tryStartLoopNow() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  isLoopPlaying = true;
-  playJingleBellsMelody();
-
-  if (loopIntervalId) {
-    clearInterval(loopIntervalId);
-  }
-  // Repeat every 7.2 seconds continuously
-  loopIntervalId = setInterval(() => {
+  if (ctx.state === 'running' && !melodyStarted) {
+    melodyStarted = true;
     playJingleBellsMelody();
-  }, 7200);
+    if (loopIntervalId) clearInterval(loopIntervalId);
+    loopIntervalId = setInterval(() => {
+      const c = getAudioContext();
+      if (c && c.state === 'running') {
+        playJingleBellsMelody();
+      }
+    }, 7200);
+  }
 }
 
-// Attaches global interaction listeners so audio starts immediately on first tap/click/key
 export function ensureContinuousSoundStarted() {
-  startContinuousJingleBells();
+  tryStartLoopNow();
 
-  const unlockHandler = () => {
-    startContinuousJingleBells();
+  if (!resumeWatchdogId) {
+    resumeWatchdogId = setInterval(() => {
+      tryStartLoopNow();
+    }, 600);
+  }
+
+  const unlock = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().then(() => {
+        tryStartLoopNow();
+      }).catch(() => {});
+    } else {
+      tryStartLoopNow();
+    }
   };
 
-  window.addEventListener('click', unlockHandler, { passive: true });
-  window.addEventListener('touchstart', unlockHandler, { passive: true });
-  window.addEventListener('keydown', unlockHandler, { passive: true });
+  window.addEventListener('pointerdown', unlock, { passive: true });
+  window.addEventListener('mousedown', unlock, { passive: true });
+  window.addEventListener('touchstart', unlock, { passive: true });
+  window.addEventListener('keydown', unlock, { passive: true });
 }
 
 export function playSparkleChime() {
-  startContinuousJingleBells();
+  ensureContinuousSoundStarted();
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
   const now = ctx.currentTime + 0.01;
   playBellTone(ctx, 783.99, now, 0.18, 0.12);
   playBellTone(ctx, 1046.5, now + 0.09, 0.28, 0.14);
 }
 
 export function playCountdownTick(isFinal = false) {
-  startContinuousJingleBells();
+  ensureContinuousSoundStarted();
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
   const now = ctx.currentTime + 0.01;
   playBellTone(ctx, isFinal ? 1046.5 : 587.33, now, isFinal ? 0.45 : 0.2, 0.16);
 }
 
 export function playRevealFanfare() {
-  startContinuousJingleBells();
+  ensureContinuousSoundStarted();
   const ctx = getAudioContext();
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
   const now = ctx.currentTime + 0.01;
   const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
   chord.forEach((freq, idx) => {

@@ -1,3 +1,3 @@
-# SoftCreation Secret Santa 2026 (Project Santa 26) - v2.3
+# SoftCreation Secret Santa 2026 (Project Santa 26) - v2.4
 
-Continuous non-mutable Jingle Bells & festive chimes enabled across the app.
+Top-right sound control removed and continuous background festive audio active automatically.
