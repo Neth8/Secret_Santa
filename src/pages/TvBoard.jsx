@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Gift, ArrowLeft } from 'lucide-react';
 import { fireFestiveConfetti } from '../lib/santaLogic';
+import { playCountdownTick, playRevealFanfare } from '../lib/festiveAudio';
 
 export default function TvBoard({
   event,
@@ -34,14 +35,18 @@ export default function TvBoard({
 
   const triggerCountdown = () => {
     setCountdown(3);
+    playCountdownTick(false);
     const step = setInterval(() => {
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(step);
+          playRevealFanfare();
           fireFestiveConfetti(true);
           return 0;
         }
-        return prev - 1;
+        const nextVal = prev - 1;
+        playCountdownTick(nextVal === 1);
+        return nextVal;
       });
     }, 1000);
   };
@@ -51,7 +56,7 @@ export default function TvBoard({
       <div className="tv-header">
         <div>
           <div className="brand-top">SOFTCREATION / CHRISTMAS 2026</div>
-          <h1 className="tv-title">
+          <h1 className="tv-title festive-gradient-text">
             {event.grand_reveal_unlocked
               ? 'THE GRAND REVEAL IS LIVE!'
               : event.gift_id_unlocked
@@ -71,17 +76,17 @@ export default function TvBoard({
       )}
 
       <div className="tv-stats-grid">
-        <div className="tv-stat-card">
+        <div className="tv-stat-card accent-card-1">
           <div className="tv-number">{active.length}</div>
           <div className="tv-label">Participants</div>
         </div>
-        <div className="tv-stat-card">
+        <div className="tv-stat-card accent-card-2">
           <div className="tv-number">
             {collectedCount}/{officeFactory.length}
           </div>
           <div className="tv-label">Office & Factory Collected</div>
         </div>
-        <div className="tv-stat-card">
+        <div className="tv-stat-card accent-card-3">
           <div className="tv-number">
             {remoteReadyCount}/{remotes.length}
           </div>
@@ -89,9 +94,9 @@ export default function TvBoard({
         </div>
       </div>
 
-      <div className="tv-center-stage">
-        <div className="animate-float" style={{ display: 'inline-block' }}>
-          <Gift size={72} color="#E9C46A" />
+      <div className="tv-center-stage rainbow-border">
+        <div className="animate-wobble" style={{ display: 'inline-block' }}>
+          <Gift size={76} color="#FFD166" />
         </div>
         <h2>
           {event.grand_reveal_unlocked

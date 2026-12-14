@@ -1,30 +1,30 @@
 import confetti from 'canvas-confetti';
 
 export function fireFestiveConfetti(intense = false) {
-  const colors = ['#E9C46A', '#A63434', '#2A9D8F', '#FFFFFF'];
+  const colors = ['#FFD166', '#EF476F', '#06D6A0', '#4CC9F0', '#FFF8E7'];
   if (!intense) {
     confetti({
-      particleCount: 70,
-      spread: 70,
+      particleCount: 85,
+      spread: 75,
       origin: { y: 0.65 },
       colors,
     });
     return;
   }
 
-  const end = Date.now() + 2400;
+  const end = Date.now() + 2600;
   (function frame() {
     confetti({
-      particleCount: 6,
+      particleCount: 7,
       angle: 60,
-      spread: 60,
+      spread: 65,
       origin: { x: 0, y: 0.7 },
       colors,
     });
     confetti({
-      particleCount: 6,
+      particleCount: 7,
       angle: 120,
-      spread: 60,
+      spread: 65,
       origin: { x: 1, y: 0.7 },
       colors,
     });

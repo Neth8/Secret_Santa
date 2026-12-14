@@ -1,4 +1,3 @@
--- Optional: Sample staff & catalog items for testing
 do $$
 declare
   v_event_id uuid;

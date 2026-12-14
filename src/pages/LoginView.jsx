@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Gift, Sparkles } from 'lucide-react';
+import { playSparkleChime } from '../lib/festiveAudio';
 
 export default function LoginView({ participants, onLogin, onOpenTv, onOpenAdmin }) {
   const [nameInput, setNameInput] = useState('');
@@ -20,23 +21,24 @@ export default function LoginView({ participants, onLogin, onOpenTv, onOpenAdmin
       return;
     }
     setError('');
+    playSparkleChime();
     onLogin(found);
   };
 
   return (
     <div className="screen-center">
-      <div className="phone-card animate-pop-in">
+      <div className="phone-card rainbow-border animate-pop-in">
         <div className="brand-top">
-          <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+          <Sparkles size={14} style={{ verticalAlign: '-2px', marginRight: 5 }} />
           SECRET SANTA
         </div>
         <div className="brand-sub">SOFTCREATION 2026</div>
 
         <div className="gift-hero animate-float">
-          <Gift size={54} color="#E9C46A" strokeWidth={1.8} />
+          <Gift size={56} color="#FFD166" strokeWidth={2} />
         </div>
 
-        <h1 className="hero-title">Welcome, Santa!</h1>
+        <h1 className="hero-title festive-gradient-text">Welcome, Santa!</h1>
         <p className="hero-subtitle">Your Christmas adventure starts here</p>
 
         <form onSubmit={handleSubmit} className="stack">

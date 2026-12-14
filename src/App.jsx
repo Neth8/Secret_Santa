@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { isConfigured, supabase } from './lib/supabase';
 import ConfigModal from './components/ConfigModal';
 import SnowfallOverlay from './components/SnowfallOverlay';
+import SoundBar from './components/SoundBar';
 import LoginView from './pages/LoginView';
 import EmployeeFlow from './pages/EmployeeFlow';
 import TvBoard from './pages/TvBoard';
@@ -72,6 +73,7 @@ export default function App() {
     return (
       <>
         <SnowfallOverlay />
+        <SoundBar />
         <ConfigModal />
       </>
     );
@@ -81,7 +83,8 @@ export default function App() {
     return (
       <div className="screen-center">
         <SnowfallOverlay />
-        <div className="phone-card animate-pop-in">
+        <SoundBar />
+        <div className="phone-card rainbow-border animate-pop-in">
           <p className="muted">Connecting to SoftCreation Secret Santa 2026...</p>
         </div>
       </div>
@@ -92,7 +95,8 @@ export default function App() {
     return (
       <div className="screen-center">
         <SnowfallOverlay />
-        <div className="phone-card">
+        <SoundBar />
+        <div className="phone-card rainbow-border">
           <h2>Database Tables Not Found</h2>
           <p className="muted small">
             Run <code>supabase/001_secretsanta_schema.sql</code> in your Supabase SQL Editor first, then refresh this page.
@@ -117,6 +121,7 @@ export default function App() {
   return (
     <>
       <SnowfallOverlay />
+      <SoundBar />
       {view === 'tv' ? (
         <TvBoard
           event={event}

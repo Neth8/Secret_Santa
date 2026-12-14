@@ -18,6 +18,7 @@ import {
   recommendFromCatalog,
   fireFestiveConfetti,
 } from '../lib/santaLogic';
+import { playRevealFanfare, playSparkleChime } from '../lib/festiveAudio';
 
 export default function AdminPanel({
   event,
@@ -36,17 +37,14 @@ export default function AdminPanel({
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
-  // Add Participant state
   const [newName, setNewName] = useState('');
   const [newMode, setNewMode] = useState('OFFICE');
 
-  // Add Catalog state
   const [sku, setSku] = useState('');
   const [itemName, setItemName] = useState('');
   const [itemCat, setItemCat] = useState('Useful Accessories');
   const [itemPrice, setItemPrice] = useState('');
 
-  // Event settings state
   const [liveUrl, setLiveUrl] = useState(event.live_call_url || '');
   const [minBudget, setMinBudget] = useState(event.min_budget || 3000);
   const [maxBudget, setMaxBudget] = useState(event.max_budget || 5000);
@@ -63,6 +61,7 @@ export default function AdminPanel({
     if (passInput.trim() === expected) {
       setUnlockedAdmin(true);
       setPassError('');
+      playSparkleChime();
     } else {
       setPassError('Incorrect admin passcode.');
     }
@@ -80,9 +79,9 @@ export default function AdminPanel({
   if (!unlockedAdmin) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="badge-gold">RESTRICTED ADMIN</div>
-          <h2>Admin Center</h2>
+          <h2 className="festive-gradient-text">Admin Center</h2>
           <p className="muted small">Enter the coordinator passcode to manage the event.</p>
           <form onSubmit={handleAdminAuth} className="stack">
             <input
@@ -106,7 +105,6 @@ export default function AdminPanel({
     );
   }
 
-  // Add Participant
   const handleAddParticipant = async (e) => {
     e.preventDefault();
     if (!newName.trim() || busy) return;
@@ -120,6 +118,7 @@ export default function AdminPanel({
     if (error) setMsg(error.message);
     else {
       setNewName('');
+      playSparkleChime();
       await logAction('ADD_PARTICIPANT', { name: newName.trim(), mode: newMode });
       await refreshAll();
     }
@@ -135,7 +134,6 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Run Random Draw + Pre-create Gift IDs
   const handleRunDraw = async () => {
     if (busy) return;
     setBusy(true);
@@ -171,6 +169,7 @@ export default function AdminPanel({
         .eq('id', event.id);
 
       await logAction('RUN_DRAW', { count: pairs.length });
+      playRevealFanfare();
       fireFestiveConfetti(false);
       setMsg(`Draw completed for ${pairs.length} participants!`);
       await refreshAll();
@@ -199,7 +198,6 @@ export default function AdminPanel({
     setBusy(false);
   };
 
-  // Add Catalog Item
   const handleAddCatalog = async (e) => {
     e.preventDefault();
     if (!sku.trim() || !itemName.trim()) return;
@@ -268,7 +266,10 @@ export default function AdminPanel({
       .eq('id', event.id);
     await logAction(actionLabel, updates);
     if (updates.grand_reveal_unlocked) {
+      playRevealFanfare();
       fireFestiveConfetti(true);
+    } else if (updates.gift_id_unlocked) {
+      playSparkleChime();
     }
     await refreshAll();
     setBusy(false);
@@ -291,7 +292,7 @@ export default function AdminPanel({
       <div className="admin-topbar">
         <div>
           <div className="badge-gold">RESTRICTED ADMIN DASHBOARD</div>
-          <h2>{event.title}</h2>
+          <h2 className="festive-gradient-text">{event.title}</h2>
         </div>
         <button className="btn btn-outline" onClick={onBack}>
           <ArrowLeft size={16} /> Exit Admin
@@ -299,23 +300,23 @@ export default function AdminPanel({
       </div>
 
       <div className="kpi-grid">
-        <div className="kpi-card">
+        <div className="kpi-card accent-card-1">
           <div className="kpi-val">{active.length}</div>
           <div className="kpi-lbl">Participants</div>
         </div>
-        <div className="kpi-card">
+        <div className="kpi-card accent-card-2">
           <div className="kpi-val">
             {assignments.length}/{active.length}
           </div>
           <div className="kpi-lbl">Draw Done</div>
         </div>
-        <div className="kpi-card">
+        <div className="kpi-card accent-card-3">
           <div className="kpi-val">
             {packedCount}/{active.length}
           </div>
           <div className="kpi-lbl">Packed</div>
         </div>
-        <div className="kpi-card">
+        <div className="kpi-card accent-card-4">
           <div className="kpi-val">{event.phase}</div>
           <div className="kpi-lbl">Current Phase</div>
         </div>

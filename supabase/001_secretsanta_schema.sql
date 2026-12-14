@@ -3,7 +3,6 @@
 
 create extension if not exists "pgcrypto";
 
--- 1. Event state & settings
 create table if not exists secretsanta_events (
   id uuid primary key default gen_random_uuid(),
   title text not null default 'SoftCreation Secret Santa 2026',
@@ -17,7 +16,6 @@ create table if not exists secretsanta_events (
   updated_at timestamptz not null default now()
 );
 
--- 2. Participants (Name-only login)
 create table if not exists secretsanta_participants (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -31,7 +29,6 @@ create table if not exists secretsanta_participants (
   unique (event_id, display_name)
 );
 
--- 3. Secret Draw Assignments
 create table if not exists secretsanta_assignments (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -44,7 +41,6 @@ create table if not exists secretsanta_assignments (
   check (picker_id <> recipient_id)
 );
 
--- 4. Gift Suggestions
 create table if not exists secretsanta_suggestions (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null unique references secretsanta_assignments(id) on delete cascade,
@@ -54,7 +50,6 @@ create table if not exists secretsanta_suggestions (
   submitted_at timestamptz not null default now()
 );
 
--- 5. Approved Gift Catalog
 create table if not exists secretsanta_catalog (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -65,7 +60,6 @@ create table if not exists secretsanta_catalog (
   in_stock boolean not null default true
 );
 
--- 6. Gifts & Fulfillment
 create table if not exists secretsanta_gifts (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -81,7 +75,6 @@ create table if not exists secretsanta_gifts (
   unique (event_id, random_gift_id)
 );
 
--- 7. Simple Audit Log
 create table if not exists secretsanta_audit_logs (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -91,7 +84,6 @@ create table if not exists secretsanta_audit_logs (
   created_at timestamptz not null default now()
 );
 
--- 8. App Settings (Admin passcode)
 create table if not exists secretsanta_settings (
   id int primary key default 1,
   admin_passcode text not null default 'santa2026'

@@ -2,6 +2,12 @@ import React, { useState, useEffect } from 'react';
 import { Gift, Lock, CheckCircle2, Sparkles, Video, LogOut } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { fireFestiveConfetti } from '../lib/santaLogic';
+import {
+  playSparkleChime,
+  playCountdownTick,
+  playRevealFanfare,
+  playJingleBellsMelody,
+} from '../lib/festiveAudio';
 
 const CATEGORIES = [
   'Useful Accessories',
@@ -9,6 +15,13 @@ const CATEGORIES = [
   'Personal Care',
   'Food Hamper',
   'Other',
+];
+
+const BOX_STYLES = [
+  'box-crimson',
+  'box-emerald',
+  'box-sapphire',
+  'box-berry',
 ];
 
 export default function EmployeeFlow({
@@ -22,7 +35,7 @@ export default function EmployeeFlow({
   const [suggestion, setSuggestion] = useState(null);
   const [myGift, setMyGift] = useState(null);
   const [mySantaName, setMySantaName] = useState(null);
-  const [selectedBox, setSelectedBox] = useState(1);
+  const [selectedBox, setSelectedBox] = useState(0);
   const [openingBox, setOpeningBox] = useState(false);
   const [category, setCategory] = useState('Useful Accessories');
   const [suggestionText, setSuggestionText] = useState('');
@@ -91,13 +104,13 @@ export default function EmployeeFlow({
     ? participants.find((p) => p.id === assignment.recipient_id)
     : null;
 
-  // Step A: Open Mystery Box with shake + confetti burst
   const handleOpenBox = async () => {
     if (!assignment || assignment.box_opened_at || submitting) return;
     setSubmitting(true);
     setOpeningBox(true);
+    playSparkleChime();
 
-    await new Promise((r) => setTimeout(r, 750));
+    await new Promise((r) => setTimeout(r, 800));
 
     await supabase
       .from('secretsanta_assignments')
@@ -105,13 +118,13 @@ export default function EmployeeFlow({
       .eq('id', assignment.id)
       .is('box_opened_at', null);
 
+    playJingleBellsMelody();
     fireFestiveConfetti(false);
     setOpeningBox(false);
     await loadEmployeeState();
     setSubmitting(false);
   };
 
-  // Step B: Submit Suggestion or Skip
   const handleSaveSuggestion = async (isSkipped = false) => {
     if (!assignment || submitting) return;
     setSubmitting(true);
@@ -135,13 +148,13 @@ export default function EmployeeFlow({
       .update({ suggestion_submitted_at: new Date().toISOString() })
       .eq('id', assignment.id);
 
+    playSparkleChime();
     fireFestiveConfetti(false);
     await loadEmployeeState();
     await refreshAll();
     setSubmitting(false);
   };
 
-  // Step C: Confirm Gift Received
   const handleConfirmReceived = async () => {
     if (!myGift || myGift.received_at || submitting) return;
     setSubmitting(true);
@@ -151,36 +164,41 @@ export default function EmployeeFlow({
       .eq('id', myGift.id)
       .is('received_at', null);
 
+    playJingleBellsMelody();
     fireFestiveConfetti(false);
     await loadEmployeeState();
     await refreshAll();
     setSubmitting(false);
   };
 
-  // Step D: Animated 3-2-1 Grand Reveal
   const handleStartRevealCountdown = () => {
     if (revealCountdown !== null) return;
     setRevealCountdown(3);
+    playCountdownTick(false);
+
     const timer = setInterval(() => {
       setRevealCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
           setRevealCountdown(null);
           setShowRevealAnim(true);
+          playRevealFanfare();
           fireFestiveConfetti(true);
           return null;
         }
-        return prev - 1;
+        const nextVal = prev - 1;
+        playCountdownTick(nextVal === 1);
+        return nextVal;
       });
-    }, 700);
+    }, 750);
   };
 
   if (loading) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="gift-hero animate-float">
-            <Gift size={44} color="#E9C46A" />
+            <Gift size={44} color="#FFD166" />
           </div>
           <p className="muted">Loading your Santa dashboard...</p>
         </div>
@@ -192,9 +210,9 @@ export default function EmployeeFlow({
   if (event.grand_reveal_unlocked) {
     return (
       <div className="screen-center">
-        <div className="phone-card reveal-glow animate-pop-in">
+        <div className="phone-card rainbow-border reveal-glow animate-pop-in">
           <div className="brand-top">SECRET SANTA 2026</div>
-          <h1 className="hero-title">The Grand Reveal</h1>
+          <h1 className="hero-title festive-gradient-text">The Grand Reveal</h1>
           <p className="hero-subtitle">The person who picked your name</p>
 
           {revealCountdown !== null ? (
@@ -207,7 +225,7 @@ export default function EmployeeFlow({
           ) : !showRevealAnim ? (
             <div className="stack" style={{ marginTop: 24 }}>
               <div className="gift-hero animate-wobble">
-                <Sparkles size={56} color="#E9C46A" />
+                <Sparkles size={56} color="#FFD166" />
               </div>
               <button
                 className="btn btn-gold btn-shimmer"
@@ -221,7 +239,7 @@ export default function EmployeeFlow({
               <div className="avatar-circle animate-pop-in">
                 {(mySantaName || 'S').charAt(0).toUpperCase()}
               </div>
-              <h2 className="santa-name">{mySantaName || 'Secret Santa'}</h2>
+              <h2 className="santa-name festive-gradient-text">{mySantaName || 'Secret Santa'}</h2>
               <div className="badge-gold">Your Secret Santa</div>
               <p className="reveal-copy">
                 Your Secret Santa is <strong>{mySantaName}</strong>. Your gift was
@@ -243,11 +261,11 @@ export default function EmployeeFlow({
   if (!assignment) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="brand-top">SECRET SANTA 2026</div>
-          <h2 className="hero-title">Hi, {user.display_name}!</h2>
+          <h2 className="hero-title festive-gradient-text">Hi, {user.display_name}!</h2>
           <div className="gift-hero animate-float">
-            <Gift size={52} color="#E9C46A" />
+            <Gift size={52} color="#FFD166" />
           </div>
           <p className="hero-subtitle">
             Waiting for Admin to start the Secret Santa draw. Check back soon!
@@ -267,25 +285,34 @@ export default function EmployeeFlow({
   if (!assignment.box_opened_at) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="brand-top">SECRET SANTA</div>
           <div className="brand-sub">SOFTCREATION 2026</div>
-          <h2 className="hero-title">Choose your mystery box</h2>
+          <h2 className="hero-title festive-gradient-text">Choose your mystery box</h2>
           <p className="hero-subtitle">Tap one box to reveal your match</p>
 
           <div className="box-grid">
-            {[0, 1, 2, 3].map((idx) => (
+            {BOX_STYLES.map((styleClass, idx) => (
               <button
                 key={idx}
                 type="button"
-                className={`mystery-box ${idx % 2 === 0 ? 'box-red' : 'box-green'} ${
+                className={`mystery-box ${styleClass} ${
                   selectedBox === idx ? 'box-selected' : ''
                 } ${openingBox && selectedBox === idx ? 'box-opening' : ''}`}
-                onClick={() => !openingBox && setSelectedBox(idx)}
+                onClick={() => {
+                  if (!openingBox) {
+                    setSelectedBox(idx);
+                    playSparkleChime();
+                  }
+                }}
               >
                 <div className="box-ribbon-v" />
                 <div className="box-ribbon-h" />
-                <Gift size={40} color="#E9C46A" style={{ position: 'relative', zIndex: 2 }} />
+                <Gift
+                  size={42}
+                  color="#FFF8E7"
+                  style={{ position: 'relative', zIndex: 2 }}
+                />
               </button>
             ))}
           </div>
@@ -307,9 +334,9 @@ export default function EmployeeFlow({
   if (!suggestion) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="brand-top">SECRET SANTA 2026</div>
-          <h2 className="hero-title">Your secret recipient</h2>
+          <h2 className="hero-title festive-gradient-text">Your secret recipient</h2>
           <p className="hero-subtitle">Only you can see this name</p>
 
           <div className="recipient-banner animate-flip-reveal">
@@ -382,14 +409,14 @@ export default function EmployeeFlow({
   if (!event.gift_id_unlocked) {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="brand-top">SECRET SANTA 2026</div>
-          <h2 className="hero-title">Mission complete!</h2>
+          <h2 className="hero-title festive-gradient-text">Mission complete!</h2>
           <p className="hero-subtitle">Your suggestion has been submitted</p>
 
           <div className="status-panel">
             <div className="animate-pulse-slow">
-              <Lock size={34} color="#E9C46A" />
+              <Lock size={34} color="#FFD166" />
             </div>
             <div className="locked-id">Gift ID: LOCKED</div>
             <p className="muted small">
@@ -416,9 +443,9 @@ export default function EmployeeFlow({
   if (user.work_mode === 'REMOTE') {
     return (
       <div className="screen-center">
-        <div className="phone-card animate-pop-in">
+        <div className="phone-card rainbow-border animate-pop-in">
           <div className="brand-top">SECRET SANTA 2026</div>
-          <h2 className="hero-title">Your gift is reserved</h2>
+          <h2 className="hero-title festive-gradient-text">Your gift is reserved</h2>
           <p className="hero-subtitle">Join the live event from home</p>
 
           <div className="gift-id-card animate-flip-reveal">
@@ -465,9 +492,9 @@ export default function EmployeeFlow({
   // STEP 4: OFFICE / FACTORY DIGITAL GIFT HUNT
   return (
     <div className="screen-center">
-      <div className="phone-card animate-pop-in">
+      <div className="phone-card rainbow-border animate-pop-in">
         <div className="brand-top">SECRET SANTA 2026</div>
-        <h2 className="hero-title">
+        <h2 className="hero-title festive-gradient-text">
           {myGift?.received_at ? 'Gift received!' : 'Your gift is waiting!'}
         </h2>
         <p className="hero-subtitle">
@@ -494,7 +521,7 @@ export default function EmployeeFlow({
           </button>
         ) : (
           <div className="status-panel animate-pop-in">
-            <CheckCircle2 size={36} color="#E9C46A" />
+            <CheckCircle2 size={36} color="#06D6A0" />
             <div className="locked-id">Grand Reveal: LOCKED</div>
             <p className="muted small">
               Waiting for everyone to collect their gifts and Admin approval. Keep the mystery alive!
