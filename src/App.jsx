@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { isConfigured, supabase } from './lib/supabase';
+import { ensureContinuousSoundStarted } from './lib/festiveAudio';
 import ConfigModal from './components/ConfigModal';
 import SnowfallOverlay from './components/SnowfallOverlay';
 import SoundBar from './components/SoundBar';
@@ -66,6 +67,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    ensureContinuousSoundStarted();
     loadAll();
   }, []);
 

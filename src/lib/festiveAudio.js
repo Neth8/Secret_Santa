@@ -1,17 +1,12 @@
-// Synthesized Christmas sound effects via Web Audio API (respects mute setting)
+// Continuous non-mutable Christmas sound engine via Web Audio API
 
 const MUTE_KEY = 'ss_sound_muted';
+localStorage.removeItem(MUTE_KEY);
 
-export function isSoundMuted() {
-  return localStorage.getItem(MUTE_KEY) === 'true';
-}
-
-export function setSoundMuted(muted) {
-  localStorage.setItem(MUTE_KEY, muted ? 'true' : 'false');
-}
+let loopIntervalId = null;
+let isLoopPlaying = false;
 
 function getAudioContext() {
-  if (isSoundMuted()) return null;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (!AudioCtx) return null;
   if (!window.__ssAudioCtx) {
@@ -23,20 +18,19 @@ function getAudioContext() {
   return window.__ssAudioCtx;
 }
 
-function playBellTone(ctx, freq, startTime, duration = 0.35, gainPeak = 0.16) {
+function playBellTone(ctx, freq, startTime, duration = 0.35, gainPeak = 0.14) {
   const osc1 = ctx.createOscillator();
   const osc2 = ctx.createOscillator();
   const gain = ctx.createGain();
+  const overtoneGain = ctx.createGain();
 
   osc1.type = 'sine';
   osc1.frequency.setValueAtTime(freq, startTime);
 
-  // Metallic bell overtone
   osc2.type = 'triangle';
   osc2.frequency.setValueAtTime(freq * 2.41, startTime);
 
-  const overtoneGain = ctx.createGain();
-  overtoneGain.gain.setValueAtTime(gainPeak * 0.28, startTime);
+  overtoneGain.gain.setValueAtTime(gainPeak * 0.25, startTime);
   overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.45);
 
   gain.gain.setValueAtTime(0.0001, startTime);
@@ -54,34 +48,81 @@ function playBellTone(ctx, freq, startTime, duration = 0.35, gainPeak = 0.16) {
   osc2.stop(startTime + duration + 0.02);
 }
 
-// Plays a cheerful "Jingle Bells" phrase ("Jingle bells, jingle bells, jingle all the way!")
+// Full Jingle Bells chorus + refrain (~6.2 seconds)
 export function playJingleBellsMelody() {
   const ctx = getAudioContext();
   if (!ctx) return;
 
   const now = ctx.currentTime + 0.02;
-  // E5, E5, E5,  E5, E5, E5,  E5, G5, C5, D5, E5
   const notes = [
+    // "Jingle bells, jingle bells, jingle all the way"
     { f: 659.25, t: 0.0, d: 0.18 },
-    { f: 659.25, t: 0.2, d: 0.18 },
-    { f: 659.25, t: 0.4, d: 0.34 },
+    { f: 659.25, t: 0.22, d: 0.18 },
+    { f: 659.25, t: 0.44, d: 0.36 },
 
-    { f: 659.25, t: 0.8, d: 0.18 },
-    { f: 659.25, t: 1.0, d: 0.18 },
-    { f: 659.25, t: 1.2, d: 0.34 },
+    { f: 659.25, t: 0.88, d: 0.18 },
+    { f: 659.25, t: 1.1, d: 0.18 },
+    { f: 659.25, t: 1.32, d: 0.36 },
 
-    { f: 659.25, t: 1.6, d: 0.18 },
-    { f: 783.99, t: 1.8, d: 0.18 },
-    { f: 523.25, t: 2.0, d: 0.22 },
-    { f: 587.33, t: 2.24, d: 0.18 },
-    { f: 659.25, t: 2.46, d: 0.55 },
+    { f: 659.25, t: 1.76, d: 0.18 },
+    { f: 783.99, t: 1.98, d: 0.18 },
+    { f: 523.25, t: 2.2, d: 0.22 },
+    { f: 587.33, t: 2.44, d: 0.18 },
+    { f: 659.25, t: 2.68, d: 0.56 },
+
+    // "Oh what fun it is to ride in a one-horse open sleigh"
+    { f: 698.46, t: 3.36, d: 0.18 },
+    { f: 698.46, t: 3.58, d: 0.18 },
+    { f: 698.46, t: 3.8, d: 0.22 },
+    { f: 698.46, t: 4.04, d: 0.18 },
+
+    { f: 698.46, t: 4.28, d: 0.18 },
+    { f: 659.25, t: 4.5, d: 0.18 },
+    { f: 659.25, t: 4.72, d: 0.18 },
+    { f: 659.25, t: 4.94, d: 0.18 },
+
+    { f: 783.99, t: 5.18, d: 0.18 },
+    { f: 783.99, t: 5.4, d: 0.18 },
+    { f: 698.46, t: 5.62, d: 0.18 },
+    { f: 587.33, t: 5.84, d: 0.18 },
+    { f: 523.25, t: 6.06, d: 0.65 },
   ];
 
-  notes.forEach((n) => playBellTone(ctx, n.f, now + n.t, n.d, 0.15));
+  notes.forEach((n) => playBellTone(ctx, n.f, now + n.t, n.d, 0.13));
 }
 
-// Quick sparkle chime when clicking a mystery box or submitting
+export function startContinuousJingleBells() {
+  if (isLoopPlaying) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  isLoopPlaying = true;
+  playJingleBellsMelody();
+
+  if (loopIntervalId) {
+    clearInterval(loopIntervalId);
+  }
+  // Repeat every 7.2 seconds continuously
+  loopIntervalId = setInterval(() => {
+    playJingleBellsMelody();
+  }, 7200);
+}
+
+// Attaches global interaction listeners so audio starts immediately on first tap/click/key
+export function ensureContinuousSoundStarted() {
+  startContinuousJingleBells();
+
+  const unlockHandler = () => {
+    startContinuousJingleBells();
+  };
+
+  window.addEventListener('click', unlockHandler, { passive: true });
+  window.addEventListener('touchstart', unlockHandler, { passive: true });
+  window.addEventListener('keydown', unlockHandler, { passive: true });
+}
+
 export function playSparkleChime() {
+  startContinuousJingleBells();
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime + 0.01;
@@ -89,16 +130,16 @@ export function playSparkleChime() {
   playBellTone(ctx, 1046.5, now + 0.09, 0.28, 0.14);
 }
 
-// Countdown tick (3, 2, 1)
 export function playCountdownTick(isFinal = false) {
+  startContinuousJingleBells();
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime + 0.01;
   playBellTone(ctx, isFinal ? 1046.5 : 587.33, now, isFinal ? 0.45 : 0.2, 0.16);
 }
 
-// Joyful Grand Reveal chord arpeggio
 export function playRevealFanfare() {
+  startContinuousJingleBells();
   const ctx = getAudioContext();
   if (!ctx) return;
   const now = ctx.currentTime + 0.01;

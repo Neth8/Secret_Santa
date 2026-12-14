@@ -13,7 +13,6 @@ const ITEMS = Array.from({ length: 28 }, (_, i) => ({
 export default function SnowfallOverlay() {
   return (
     <div className="snow-container" aria-hidden="true">
-      {/* Festive glowing Christmas light string across the top */}
       <div className="fairy-lights">
         {Array.from({ length: 16 }, (_, idx) => (
           <span key={idx} className={`fairy-bulb bulb-${idx % 4}`} />

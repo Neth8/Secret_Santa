@@ -206,7 +206,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // GRAND REVEAL SCREEN
   if (event.grand_reveal_unlocked) {
     return (
       <div className="screen-center">
@@ -257,7 +256,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // BEFORE DRAW IS RUN
   if (!assignment) {
     return (
       <div className="screen-center">
@@ -281,7 +279,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // STEP 1: MYSTERY BOX SELECTION
   if (!assignment.box_opened_at) {
     return (
       <div className="screen-center">
@@ -330,7 +327,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // STEP 2: RECIPIENT SHOWN -> GIFT SUGGESTION FORM
   if (!suggestion) {
     return (
       <div className="screen-center">
@@ -405,7 +401,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // STEP 3: MISSION COMPLETE
   if (!event.gift_id_unlocked) {
     return (
       <div className="screen-center">
@@ -439,7 +434,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // STEP 4: REMOTE PARTICIPANT VIEW
   if (user.work_mode === 'REMOTE') {
     return (
       <div className="screen-center">
@@ -489,7 +483,6 @@ export default function EmployeeFlow({
     );
   }
 
-  // STEP 4: OFFICE / FACTORY DIGITAL GIFT HUNT
   return (
     <div className="screen-center">
       <div className="phone-card rainbow-border animate-pop-in">
