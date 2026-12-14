@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Gift } from 'lucide-react';
+import { Gift, Sparkles } from 'lucide-react';
 
 export default function LoginView({ participants, onLogin, onOpenTv, onOpenAdmin }) {
   const [nameInput, setNameInput] = useState('');
@@ -25,11 +25,14 @@ export default function LoginView({ participants, onLogin, onOpenTv, onOpenAdmin
 
   return (
     <div className="screen-center">
-      <div className="phone-card">
-        <div className="brand-top">SECRET SANTA</div>
+      <div className="phone-card animate-pop-in">
+        <div className="brand-top">
+          <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
+          SECRET SANTA
+        </div>
         <div className="brand-sub">SOFTCREATION 2026</div>
 
-        <div className="gift-hero">
+        <div className="gift-hero animate-float">
           <Gift size={54} color="#E9C46A" strokeWidth={1.8} />
         </div>
 
@@ -56,9 +59,9 @@ export default function LoginView({ participants, onLogin, onOpenTv, onOpenAdmin
             </datalist>
           </label>
 
-          {error && <div className="error-box">{error}</div>}
+          {error && <div className="error-box animate-shake">{error}</div>}
 
-          <button type="submit" className="btn btn-gold">
+          <button type="submit" className="btn btn-gold btn-shimmer">
             Sign in
           </button>
         </form>

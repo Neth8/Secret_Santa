@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { isConfigured, supabase } from './lib/supabase';
 import ConfigModal from './components/ConfigModal';
+import SnowfallOverlay from './components/SnowfallOverlay';
 import LoginView from './pages/LoginView';
 import EmployeeFlow from './pages/EmployeeFlow';
 import TvBoard from './pages/TvBoard';
 import AdminPanel from './pages/AdminPanel';
 
 export default function App() {
-  const [view, setView] = useState('login'); // login | employee | tv | admin
+  const [view, setView] = useState('login');
   const [currentUser, setCurrentUser] = useState(null);
   const [event, setEvent] = useState(null);
   const [participants, setParticipants] = useState([]);
@@ -51,7 +52,6 @@ export default function App() {
     setCatalog(cRes.data || []);
     setGifts(gRes.data || []);
 
-    // Restore saved session user if still valid
     const savedId = sessionStorage.getItem('ss_user_id');
     if (savedId) {
       const matched = pList.find((p) => p.id === savedId);
@@ -69,13 +69,19 @@ export default function App() {
   }, []);
 
   if (!isConfigured) {
-    return <ConfigModal />;
+    return (
+      <>
+        <SnowfallOverlay />
+        <ConfigModal />
+      </>
+    );
   }
 
   if (loading) {
     return (
       <div className="screen-center">
-        <div className="phone-card">
+        <SnowfallOverlay />
+        <div className="phone-card animate-pop-in">
           <p className="muted">Connecting to SoftCreation Secret Santa 2026...</p>
         </div>
       </div>
@@ -85,6 +91,7 @@ export default function App() {
   if (!event) {
     return (
       <div className="screen-center">
+        <SnowfallOverlay />
         <div className="phone-card">
           <h2>Database Tables Not Found</h2>
           <p className="muted small">
@@ -107,51 +114,44 @@ export default function App() {
     setView('login');
   };
 
-  if (view === 'tv') {
-    return (
-      <TvBoard
-        event={event}
-        participants={participants}
-        gifts={gifts}
-        onBack={() => setView(currentUser ? 'employee' : 'login')}
-        refreshAll={loadAll}
-      />
-    );
-  }
-
-  if (view === 'admin') {
-    return (
-      <AdminPanel
-        event={event}
-        participants={participants}
-        assignments={assignments}
-        suggestions={suggestions}
-        catalog={catalog}
-        gifts={gifts}
-        onBack={() => setView(currentUser ? 'employee' : 'login')}
-        refreshAll={loadAll}
-      />
-    );
-  }
-
-  if (view === 'employee' && currentUser) {
-    return (
-      <EmployeeFlow
-        user={currentUser}
-        event={event}
-        participants={participants}
-        onLogout={handleLogout}
-        refreshAll={loadAll}
-      />
-    );
-  }
-
   return (
-    <LoginView
-      participants={participants}
-      onLogin={handleLogin}
-      onOpenTv={() => setView('tv')}
-      onOpenAdmin={() => setView('admin')}
-    />
+    <>
+      <SnowfallOverlay />
+      {view === 'tv' ? (
+        <TvBoard
+          event={event}
+          participants={participants}
+          gifts={gifts}
+          onBack={() => setView(currentUser ? 'employee' : 'login')}
+          refreshAll={loadAll}
+        />
+      ) : view === 'admin' ? (
+        <AdminPanel
+          event={event}
+          participants={participants}
+          assignments={assignments}
+          suggestions={suggestions}
+          catalog={catalog}
+          gifts={gifts}
+          onBack={() => setView(currentUser ? 'employee' : 'login')}
+          refreshAll={loadAll}
+        />
+      ) : view === 'employee' && currentUser ? (
+        <EmployeeFlow
+          user={currentUser}
+          event={event}
+          participants={participants}
+          onLogout={handleLogout}
+          refreshAll={loadAll}
+        />
+      ) : (
+        <LoginView
+          participants={participants}
+          onLogin={handleLogin}
+          onOpenTv={() => setView('tv')}
+          onOpenAdmin={() => setView('admin')}
+        />
+      )}
+    </>
   );
 }

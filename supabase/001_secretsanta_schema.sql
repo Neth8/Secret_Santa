@@ -8,7 +8,6 @@ create table if not exists secretsanta_events (
   id uuid primary key default gen_random_uuid(),
   title text not null default 'SoftCreation Secret Santa 2026',
   phase text not null default 'DRAW_OPEN',
-  -- DRAW_OPEN | DRAW_CLOSED | PREPARING | GIFT_UNLOCKED | REVEAL_READY | REVEALED | CLOSED
   gift_id_unlocked boolean not null default false,
   grand_reveal_unlocked boolean not null default false,
   max_suggestion_chars int not null default 200,
@@ -23,7 +22,7 @@ create table if not exists secretsanta_participants (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
   display_name text not null,
-  work_mode text not null default 'OFFICE', -- OFFICE | FACTORY | REMOTE
+  work_mode text not null default 'OFFICE',
   is_active boolean not null default true,
   remote_verified boolean not null default false,
   absent_approved boolean not null default false,
@@ -32,7 +31,7 @@ create table if not exists secretsanta_participants (
   unique (event_id, display_name)
 );
 
--- 3. Secret Draw Assignments (Derangement: picker_id <> recipient_id)
+-- 3. Secret Draw Assignments
 create table if not exists secretsanta_assignments (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -50,7 +49,6 @@ create table if not exists secretsanta_suggestions (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null unique references secretsanta_assignments(id) on delete cascade,
   category text not null default 'Other',
-  -- Useful Accessories | Technology | Personal Care | Food Hamper | Other
   suggestion_text text,
   is_skipped boolean not null default false,
   submitted_at timestamptz not null default now()
@@ -67,7 +65,7 @@ create table if not exists secretsanta_catalog (
   in_stock boolean not null default true
 );
 
--- 6. Gifts & Fulfillment (Random Gift IDs, packing, receipt, remote courier)
+-- 6. Gifts & Fulfillment
 create table if not exists secretsanta_gifts (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references secretsanta_events(id) on delete cascade,
@@ -93,7 +91,7 @@ create table if not exists secretsanta_audit_logs (
   created_at timestamptz not null default now()
 );
 
--- 8. Simple App Settings (Admin passcode for casual UI gate)
+-- 8. App Settings (Admin passcode)
 create table if not exists secretsanta_settings (
   id int primary key default 1,
   admin_passcode text not null default 'santa2026'
@@ -103,12 +101,10 @@ insert into secretsanta_settings (id, admin_passcode)
 values (1, 'santa2026')
 on conflict (id) do nothing;
 
--- Seed default event if none exists
 insert into secretsanta_events (title, phase)
 select 'SoftCreation Secret Santa 2026', 'DRAW_OPEN'
 where not exists (select 1 from secretsanta_events);
 
--- Disable RLS for lightweight internal entertainment setup
 alter table secretsanta_events disable row level security;
 alter table secretsanta_participants disable row level security;
 alter table secretsanta_assignments disable row level security;

@@ -1,3 +1,39 @@
+import confetti from 'canvas-confetti';
+
+export function fireFestiveConfetti(intense = false) {
+  const colors = ['#E9C46A', '#A63434', '#2A9D8F', '#FFFFFF'];
+  if (!intense) {
+    confetti({
+      particleCount: 70,
+      spread: 70,
+      origin: { y: 0.65 },
+      colors,
+    });
+    return;
+  }
+
+  const end = Date.now() + 2400;
+  (function frame() {
+    confetti({
+      particleCount: 6,
+      angle: 60,
+      spread: 60,
+      origin: { x: 0, y: 0.7 },
+      colors,
+    });
+    confetti({
+      particleCount: 6,
+      angle: 120,
+      spread: 60,
+      origin: { x: 1, y: 0.7 },
+      colors,
+    });
+    if (Date.now() < end) {
+      requestAnimationFrame(frame);
+    }
+  })();
+}
+
 // Generates a guaranteed derangement (nobody gets themselves, everyone gets 1 gift)
 export function generateDerangement(participants) {
   const active = participants.filter((p) => p.is_active);
@@ -5,14 +41,12 @@ export function generateDerangement(participants) {
     throw new Error('At least 2 active participants are required for the draw.');
   }
 
-  // Fisher-Yates shuffle
   const shuffled = [...active];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
   }
 
-  // Cycle mapping: shuffled[i] -> shuffled[(i + 1) % n]
   return shuffled.map((picker, idx) => {
     const recipient = shuffled[(idx + 1) % shuffled.length];
     return {
@@ -27,7 +61,7 @@ export function generateUniqueGiftCode(existingCodesSet) {
   let code = '';
   let attempts = 0;
   do {
-    const num = Math.floor(100 + Math.random() * 900); // 100..999
+    const num = Math.floor(100 + Math.random() * 900);
     code = `GFT-${num}`;
     attempts++;
     if (attempts > 850) {
@@ -40,7 +74,7 @@ export function generateUniqueGiftCode(existingCodesSet) {
   return code;
 }
 
-// Catalogue matcher within budget bounds (respects approved catalog only)
+// Catalogue matcher within budget bounds
 export function recommendFromCatalog({ suggestion, catalog, minBudget, maxBudget }) {
   const validItems = catalog.filter(
     (item) =>

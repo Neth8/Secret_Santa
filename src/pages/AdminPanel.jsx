@@ -16,6 +16,7 @@ import {
   generateDerangement,
   generateUniqueGiftCode,
   recommendFromCatalog,
+  fireFestiveConfetti,
 } from '../lib/santaLogic';
 
 export default function AdminPanel({
@@ -63,7 +64,7 @@ export default function AdminPanel({
       setUnlockedAdmin(true);
       setPassError('');
     } else {
-      setPassError('Incorrect admin passcode (default: santa2026).');
+      setPassError('Incorrect admin passcode.');
     }
   };
 
@@ -79,19 +80,21 @@ export default function AdminPanel({
   if (!unlockedAdmin) {
     return (
       <div className="screen-center">
-        <div className="phone-card">
+        <div className="phone-card animate-pop-in">
           <div className="badge-gold">RESTRICTED ADMIN</div>
           <h2>Admin Center</h2>
           <p className="muted small">Enter the coordinator passcode to manage the event.</p>
           <form onSubmit={handleAdminAuth} className="stack">
             <input
               type="password"
-              placeholder="Passcode (default: santa2026)"
+              placeholder="Enter admin passcode"
               value={passInput}
               onChange={(e) => setPassInput(e.target.value)}
+              autoComplete="current-password"
+              required
             />
-            {passError && <div className="error-box">{passError}</div>}
-            <button type="submit" className="btn btn-gold">
+            {passError && <div className="error-box animate-shake">{passError}</div>}
+            <button type="submit" className="btn btn-gold btn-shimmer">
               Enter Admin Center
             </button>
           </form>
@@ -132,7 +135,7 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Run Random Draw + Pre-create Gift IDs for every recipient
+  // Run Random Draw + Pre-create Gift IDs
   const handleRunDraw = async () => {
     if (busy) return;
     setBusy(true);
@@ -150,7 +153,6 @@ export default function AdminPanel({
         .insert(rows);
       if (drawErr) throw drawErr;
 
-      // Generate unique GFT-XXX codes for every recipient
       const usedCodes = new Set(gifts.map((g) => g.random_gift_id));
       const giftRows = pairs.map((p) => ({
         event_id: event.id,
@@ -169,6 +171,7 @@ export default function AdminPanel({
         .eq('id', event.id);
 
       await logAction('RUN_DRAW', { count: pairs.length });
+      fireFestiveConfetti(false);
       setMsg(`Draw completed for ${pairs.length} participants!`);
       await refreshAll();
     } catch (err) {
@@ -216,7 +219,6 @@ export default function AdminPanel({
     setBusy(false);
   };
 
-  // Approve Gift Item for Recipient
   const handleApproveGift = async (recipientId, catalogId, note, cost) => {
     await supabase
       .from('secretsanta_gifts')
@@ -230,7 +232,6 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Toggle Packed
   const handleTogglePacked = async (gift) => {
     await supabase
       .from('secretsanta_gifts')
@@ -239,7 +240,6 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Toggle Remote Verified
   const handleToggleRemoteVerified = async (participant) => {
     await supabase
       .from('secretsanta_participants')
@@ -252,7 +252,6 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Update Courier Tracking
   const handleSaveTracking = async (giftId, tracking) => {
     await supabase
       .from('secretsanta_gifts')
@@ -261,7 +260,6 @@ export default function AdminPanel({
     await refreshAll();
   };
 
-  // Event Phase Controls
   const handleUpdateEventFlags = async (updates, actionLabel) => {
     setBusy(true);
     await supabase
@@ -269,11 +267,13 @@ export default function AdminPanel({
       .update({ ...updates, updated_at: new Date().toISOString() })
       .eq('id', event.id);
     await logAction(actionLabel, updates);
+    if (updates.grand_reveal_unlocked) {
+      fireFestiveConfetti(true);
+    }
     await refreshAll();
     setBusy(false);
   };
 
-  // Readiness Check for Grand Reveal
   const active = participants.filter((p) => p.is_active);
   const allReady =
     active.length >= 2 &&
@@ -287,7 +287,7 @@ export default function AdminPanel({
   const packedCount = gifts.filter((g) => g.packed_at).length;
 
   return (
-    <div className="admin-layout">
+    <div className="admin-layout animate-pop-in">
       <div className="admin-topbar">
         <div>
           <div className="badge-gold">RESTRICTED ADMIN DASHBOARD</div>
@@ -298,7 +298,6 @@ export default function AdminPanel({
         </button>
       </div>
 
-      {/* KPI Summary Cards */}
       <div className="kpi-grid">
         <div className="kpi-card">
           <div className="kpi-val">{active.length}</div>
@@ -324,7 +323,6 @@ export default function AdminPanel({
 
       {msg && <div className="info-banner">{msg}</div>}
 
-      {/* Navigation Tabs */}
       <div className="tab-bar">
         <button
           className={`tab-btn ${tab === 'participants' ? 'active' : ''}`}
@@ -352,7 +350,6 @@ export default function AdminPanel({
         </button>
       </div>
 
-      {/* TAB 1: STAFF & DRAW */}
       {tab === 'participants' && (
         <div className="admin-card">
           <h3>Manage Staff List</h3>
@@ -376,7 +373,7 @@ export default function AdminPanel({
           <div className="action-row">
             {assignments.length === 0 ? (
               <button
-                className="btn btn-gold"
+                className="btn btn-gold btn-shimmer"
                 onClick={handleRunDraw}
                 disabled={busy || active.length < 2}
               >
@@ -427,7 +424,6 @@ export default function AdminPanel({
         </div>
       )}
 
-      {/* TAB 2: CATALOGUE & SUGGESTIONS */}
       {tab === 'catalog' && (
         <div className="stack">
           <div className="admin-card">
@@ -590,7 +586,6 @@ export default function AdminPanel({
         </div>
       )}
 
-      {/* TAB 3: PACKING & RANDOM GIFT IDS */}
       {tab === 'packing' && (
         <div className="admin-card">
           <h3>Secret Packing & Tag Verification</h3>
@@ -647,7 +642,6 @@ export default function AdminPanel({
         </div>
       )}
 
-      {/* TAB 4: LIVE EVENT & GRAND REVEAL */}
       {tab === 'live' && (
         <div className="stack">
           <div className="admin-card">
@@ -700,7 +694,7 @@ export default function AdminPanel({
                   Unlocks who picked whom across all employee phones simultaneously.
                 </p>
                 <button
-                  className="btn btn-gold"
+                  className="btn btn-gold btn-shimmer"
                   disabled={event.grand_reveal_unlocked || !event.gift_id_unlocked}
                   onClick={() => {
                     if (

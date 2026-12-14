@@ -1,4 +1,4 @@
--- Optional: Sample staff & catalog items for testing before entering real staff list
+-- Optional: Sample staff & catalog items for testing
 do $$
 declare
   v_event_id uuid;

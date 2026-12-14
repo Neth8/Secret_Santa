@@ -7,7 +7,7 @@
   --crimson: #a63434;
   --text-light: #f4f7f5;
   --text-muted: #a7c0b5;
-  --border-subtle: rgba(233, 196, 106, 0.22);
+  --border-subtle: rgba(233, 196, 106, 0.24);
 }
 
 * {
@@ -17,12 +17,153 @@
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background: radial-gradient(circle at top, #183f31 0%, var(--bg-dark) 75%);
+  background: radial-gradient(circle at top, #1b4838 0%, var(--bg-dark) 75%);
   color: var(--text-light);
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Snowfall Overlay */
+.snow-container {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(233, 196, 106, 0.7) 100%);
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translateY(-10vh) translateX(0);
+  }
+  50% {
+    transform: translateY(50vh) translateX(18px);
+  }
+  100% {
+    transform: translateY(110vh) translateX(-12px);
+  }
+}
+
+/* Keyframe Animations */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes wobbleGift {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  20% { transform: rotate(-7deg) scale(1.04); }
+  40% { transform: rotate(7deg) scale(1.04); }
+  60% { transform: rotate(-4deg) scale(1.02); }
+  80% { transform: rotate(4deg) scale(1.02); }
+}
+
+@keyframes boxUnwrap {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.08) rotate(-6deg); }
+  50% { transform: scale(1.12) rotate(6deg); }
+  75% { transform: scale(1.16) rotate(-3deg); }
+  100% { transform: scale(1.22) rotate(0deg); box-shadow: 0 0 36px rgba(233, 196, 106, 0.75); }
+}
+
+@keyframes flipReveal {
+  0% {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-75deg) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(600px) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes zoomBeat {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+@keyframes shimmerSweep {
+  0% { left: -120%; }
+  100% { left: 160%; }
+}
+
+@keyframes pulseSlow {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.85; }
+}
+
+.animate-pop-in {
+  animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-float {
+  animation: floatSlow 3.2s ease-in-out infinite;
+}
+
+.animate-wobble {
+  animation: wobbleGift 2.4s ease-in-out infinite;
+}
+
+.animate-flip-reveal {
+  animation: flipReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-zoom-beat {
+  animation: zoomBeat 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-shake {
+  animation: shake 0.32s ease-in-out;
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 2.2s ease-in-out infinite;
 }
 
 .screen-center {
+  position: relative;
+  z-index: 1;
   min-height: 100vh;
   display: flex;
   align-items: center;
@@ -34,12 +175,18 @@ body {
 .card {
   width: 100%;
   max-width: 420px;
-  background: var(--card-dark);
+  background: rgba(22, 56, 44, 0.94);
+  backdrop-filter: blur(8px);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   padding: 28px 24px;
   text-align: center;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+}
+
+.reveal-glow {
+  box-shadow: 0 0 40px rgba(233, 196, 106, 0.25), 0 22px 55px rgba(0, 0, 0, 0.55);
+  border-color: rgba(233, 196, 106, 0.5);
 }
 
 .brand-top {
@@ -61,11 +208,12 @@ body {
   height: 96px;
   margin: 22px auto 14px;
   border-radius: 24px;
-  background: rgba(166, 52, 52, 0.25);
-  border: 1px solid rgba(233, 196, 106, 0.35);
+  background: rgba(166, 52, 52, 0.28);
+  border: 1px solid rgba(233, 196, 106, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
 }
 
 .hero-title {
@@ -112,16 +260,20 @@ textarea {
   color: var(--text-light);
   font-size: 0.95rem;
   font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--gold);
-  border-color: transparent;
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(233, 196, 106, 0.2);
 }
 
 .btn {
+  position: relative;
+  overflow: hidden;
   padding: 13px 18px;
   border-radius: 14px;
   border: none;
@@ -132,7 +284,15 @@ textarea:focus {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 0.12s ease, background 0.15s ease;
+  transition: transform 0.16s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:disabled {
@@ -143,17 +303,38 @@ textarea:focus {
 .btn-gold {
   background: var(--gold);
   color: #10261e;
+  box-shadow: 0 6px 18px rgba(233, 196, 106, 0.25);
 }
 
 .btn-gold:hover:not(:disabled) {
   background: var(--gold-hover);
-  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(233, 196, 106, 0.38);
+}
+
+.btn-shimmer::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 100%
+  );
+  animation: shimmerSweep 3.2s infinite;
 }
 
 .btn-outline {
   background: transparent;
   color: var(--text-light);
   border: 1px solid var(--border-subtle);
+}
+
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--gold);
 }
 
 .btn-danger {
@@ -170,6 +351,7 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  transition: color 0.15s ease;
 }
 
 .link-btn:hover {
@@ -192,7 +374,7 @@ textarea:focus {
 }
 
 .error-box {
-  background: rgba(166, 52, 52, 0.35);
+  background: rgba(166, 52, 52, 0.38);
   border: 1px solid #e06c6c;
   color: #ffd6d6;
   padding: 10px 12px;
@@ -209,27 +391,67 @@ textarea:focus {
 }
 
 .mystery-box {
-  height: 110px;
+  position: relative;
+  overflow: hidden;
+  height: 112px;
   border-radius: 18px;
   border: 2px solid transparent;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mystery-box:hover {
+  transform: translateY(-3px) scale(1.02);
+}
+
+.box-ribbon-v {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  background: rgba(233, 196, 106, 0.22);
+}
+
+.box-ribbon-h {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 14px;
+  background: rgba(233, 196, 106, 0.22);
 }
 
 .box-red {
-  background: #8f2d2d;
+  background: linear-gradient(145deg, #9d3232, #7a2323);
 }
 
 .box-green {
-  background: #1f5442;
+  background: linear-gradient(145deg, #24614c, #184435);
 }
 
 .box-selected {
   border-color: var(--gold);
-  transform: scale(1.03);
+  transform: scale(1.04);
+  box-shadow: 0 0 22px rgba(233, 196, 106, 0.35);
+}
+
+.box-opening {
+  animation: boxUnwrap 0.75s ease-in-out forwards;
+}
+
+/* Reveal Countdown */
+.reveal-countdown-box {
+  padding: 36px 16px;
+  margin: 16px 0;
+}
+
+.reveal-count-num {
+  font-size: 5rem;
+  font-weight: 900;
+  color: var(--gold);
+  text-shadow: 0 0 30px rgba(233, 196, 106, 0.55);
 }
 
 /* Recipient & Reveal */
@@ -246,32 +468,34 @@ textarea:focus {
 }
 
 .avatar-circle {
-  width: 64px;
-  height: 64px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   background: var(--gold);
   color: #10261e;
-  font-size: 1.7rem;
+  font-size: 1.75rem;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 10px;
+  box-shadow: 0 6px 20px rgba(233, 196, 106, 0.35);
 }
 
 .recipient-name,
 .santa-name {
-  font-size: 1.5rem;
+  font-size: 1.55rem;
   font-weight: 800;
   margin: 4px 0;
 }
 
 .big-gift-code {
-  font-size: 2.3rem;
+  font-size: 2.35rem;
   font-weight: 900;
   color: var(--gold);
   letter-spacing: 2px;
   margin: 8px 0;
+  text-shadow: 0 0 18px rgba(233, 196, 106, 0.35);
 }
 
 .locked-id {
@@ -328,12 +552,14 @@ textarea:focus {
 .merry-text {
   color: var(--gold);
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   margin-top: 12px;
 }
 
 /* TV Screen */
 .tv-screen {
+  position: relative;
+  z-index: 1;
   max-width: 1100px;
   margin: 0 auto;
   padding: 32px 24px;
@@ -358,11 +584,16 @@ textarea:focus {
 }
 
 .tv-stat-card {
-  background: var(--card-dark);
+  background: rgba(22, 56, 44, 0.92);
   border: 1px solid var(--border-subtle);
   border-radius: 20px;
   padding: 24px;
   text-align: center;
+  transition: transform 0.2s ease;
+}
+
+.tv-stat-card:hover {
+  transform: translateY(-3px);
 }
 
 .tv-number {
@@ -377,7 +608,7 @@ textarea:focus {
 }
 
 .tv-center-stage {
-  background: var(--card-dark);
+  background: rgba(22, 56, 44, 0.92);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   padding: 42px 24px;
@@ -385,15 +616,18 @@ textarea:focus {
 }
 
 .countdown-banner {
-  font-size: 5rem;
+  font-size: 5.5rem;
   font-weight: 900;
   color: var(--gold);
   text-align: center;
   margin: 12px 0;
+  text-shadow: 0 0 32px rgba(233, 196, 106, 0.6);
 }
 
 /* Admin Panel */
 .admin-layout {
+  position: relative;
+  z-index: 1;
   max-width: 1120px;
   margin: 0 auto;
   padding: 24px 20px 60px;
@@ -414,7 +648,7 @@ textarea:focus {
 }
 
 .kpi-card {
-  background: var(--card-dark);
+  background: rgba(22, 56, 44, 0.92);
   border: 1px solid var(--border-subtle);
   border-radius: 16px;
   padding: 18px;
@@ -449,6 +683,7 @@ textarea:focus {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  transition: all 0.15s ease;
 }
 
 .tab-btn.active {
@@ -457,7 +692,7 @@ textarea:focus {
 }
 
 .admin-card {
-  background: var(--card-dark);
+  background: rgba(22, 56, 44, 0.94);
   border: 1px solid var(--border-subtle);
   border-radius: 18px;
   padding: 20px;

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Gift, ArrowLeft } from 'lucide-react';
+import { fireFestiveConfetti } from '../lib/santaLogic';
 
 export default function TvBoard({
   event,
@@ -37,6 +38,7 @@ export default function TvBoard({
       setCountdown((prev) => {
         if (prev <= 1) {
           clearInterval(step);
+          fireFestiveConfetti(true);
           return 0;
         }
         return prev - 1;
@@ -45,7 +47,7 @@ export default function TvBoard({
   };
 
   return (
-    <div className="tv-screen">
+    <div className="tv-screen animate-pop-in">
       <div className="tv-header">
         <div>
           <div className="brand-top">SOFTCREATION / CHRISTMAS 2026</div>
@@ -63,7 +65,9 @@ export default function TvBoard({
       </div>
 
       {countdown !== null && countdown > 0 && (
-        <div className="countdown-banner">{countdown}</div>
+        <div key={countdown} className="countdown-banner animate-zoom-beat">
+          {countdown}
+        </div>
       )}
 
       <div className="tv-stats-grid">
@@ -86,7 +90,9 @@ export default function TvBoard({
       </div>
 
       <div className="tv-center-stage">
-        <Gift size={72} color="#E9C46A" />
+        <div className="animate-float" style={{ display: 'inline-block' }}>
+          <Gift size={72} color="#E9C46A" />
+        </div>
         <h2>
           {event.grand_reveal_unlocked
             ? 'Check your phones now to meet your Secret Santa!'
@@ -97,7 +103,7 @@ export default function TvBoard({
         <p className="muted">
           Zero Cost • Equal Appreciation • Maximum Surprise
         </p>
-        <button className="btn btn-gold" onClick={triggerCountdown}>
+        <button className="btn btn-gold btn-shimmer" onClick={triggerCountdown}>
           Run 3-2-1 Stage Countdown
         </button>
       </div>

@@ -13,7 +13,7 @@ export default function ConfigModal() {
 
   return (
     <div className="screen-center">
-      <div className="card">
+      <div className="card animate-pop-in">
         <div className="badge-gold">SETUP REQUIRED</div>
         <h2>Connect Supabase</h2>
         <p className="muted">
